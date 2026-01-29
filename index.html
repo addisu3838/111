@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Data Analysis - Ajima Chacha Project</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .card-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #3498db;
+            margin: 10px 0;
+        }
+
+        .card-detail {
+            font-size: 0.9em;
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .positive {
+            color: #27ae60;
+        }
+
+        .negative {
+            color: #e74c3c;
+        }
+
+        .neutral {
+            color: #f39c12;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .tab:hover {
+            background: #2980b9;
+            color: white;
+        }
+
+        .content-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        .worker-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .worker-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .worker-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: white;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Ajima Chacha Earth Dam & Irrigation Project</h1>
+            <p class="subtitle">Financial and Payroll Analysis Dashboard</p>
+        </header>
+
+        <!-- Dashboard Cards -->
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Total Income</span>
+                </div>
+                <div class="card-value" id="total-income">Loading...</div>
+                <div class="card-detail" id="income-detail">From project activities</div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Cumulative Profit</span>
+                </div>
+                <div class="card-value negative" id="cumulative-profit">Loading...</div>
+                <div class="card-detail" id="profit-detail">Since project start</div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Physical Progress</span>
+                </div>
+                <div class="card-value" id="physical-progress">Loading...</div>
+                <div class="card-detail" id="progress-detail">Overall completion</div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">Labor Hours</span>
+                </div>
+                <div class="card-value" id="labor-hours">Loading...</div>
+                <div class="card-detail" id="labor-detail">Total worker hours</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="showSection('financial')">Financial Overview</button>
+            <button class="tab" onclick="showSection('income')">Income Details</button>
+            <button class="tab" onclick="showSection('sos')">SOS Report</button>
+            <button class="tab" onclick="showSection('payroll')">Payroll Analysis</button>
+            <button class="tab" onclick="showSection('charts')">Charts & Graphs</button>
+        </div>
+
+        <!-- Financial Overview Section -->
+        <div id="financial" class="content-section active">
+            <h2>Financial Overview</h2>
+            <div class="dashboard">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Monthly Income</span>
+                    </div>
+                    <div class="card-value" id="monthly-income">Loading...</div>
+                    <div class="card-detail">December 2018</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Monthly Expense</span>
+                    </div>
+                    <div class="card-value" id="monthly-expense">Loading...</div>
+                    <div class="card-detail">December 2018</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Monthly Profit</span>
+                    </div>
+                    <div class="card-value negative" id="monthly-profit">Loading...</div>
+                    <div class="card-detail">December 2018</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Profit Margin</span>
+                    </div>
+                    <div class="card-value negative" id="profit-margin">Loading...</div>
+                    <div class="card-detail">Monthly performance</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="financialChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Income Details Section -->
+        <div id="income" class="content-section">
+            <h2>Income Details by Work Item</h2>
+            <input type="text" class="search-box" placeholder="Search work items..." onkeyup="searchIncomeTable()">
+            <table id="income-table">
+                <thead>
+                    <tr>
+                        <th>Item No.</th>
+                        <th>Work Description</th>
+                        <th>Quantity</th>
+                        <th>Rate (Birr)</th>
+                        <th>Amount (Birr)</th>
+                    </tr>
+                </thead>
+                <tbody id="income-table-body">
+                    <!-- Will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- SOS Report Section -->
+        <div id="sos" class="content-section">
+            <h2>SOS - Monthly Report Summary</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Income (Birr)</th>
+                        <th>Expense (Birr)</th>
+                        <th>Expected Profit</th>
+                        <th>Actual Profit</th>
+                        <th>Physical %</th>
+                    </tr>
+                </thead>
+                <tbody id="sos-table-body">
+                    <!-- Will be populated by JavaScript -->
+                </tbody>
+            </table>
+            
+            <div class="dashboard" style="margin-top: 20px;">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Cumulative Income</span>
+                    </div>
+                    <div class="card-value" id="sos-cumulative-income">Loading...</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Cumulative Expense</span>
+                    </div>
+                    <div class="card-value" id="sos-cumulative-expense">Loading...</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Cumulative Profit</span>
+                    </div>
+                    <div class="card-value negative" id="sos-cumulative-profit">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payroll Analysis Section -->
+        <div id="payroll" class="content-section">
+            <h2>Payroll Analysis</h2>
+            <input type="text" class="search-box" placeholder="Search workers..." onkeyup="searchWorkers()">
+            <div id="workers-container">
+                <!-- Will be populated by JavaScript -->
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="payrollChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div id="charts" class="content-section">
+            <h2>Charts & Graphs</h2>
+            <div class="dashboard">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Income Distribution</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="incomeDistributionChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Weekly Performance</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container" style="height: 400px;">
+                <canvas id="comparisonChart"></canvas>
+            </div>
+        </div>
+
+        <footer>
+            <p>Ajima Chacha Earth Dam & Irrigation Mega Project Analysis Dashboard</p>
+            <p>Report Period: December 2018 | Data Source: sa.xlsx</p>
+        </footer>
+    </div>
+
+    <script>
+        // Include the Excel data from the previous JavaScript
+        const excelData = {
+            fileName: 'sa.xlsx',
+            sheets: {
+                income: {
+                    name: 'Income',
+                    index: 1,
+                    data: [
+                        {
+                            itemNo: '2.3.1',
+                            description: 'Fill and compaction the Core zone with clay material with max hauling distance of 5 Km',
+                            quantity: 9657.6,
+                            rate: 289.46,
+                            amount: 2795488.8959999997,
+                            subRows: [
+                                { type: 'Production', quantity: null, rate: null, amount: null },
+                                { type: 'Hauling', quantity: null, rate: null, amount: null }
+                            ]
+                        },
+                        {
+                            itemNo: '2.4.1',
+                            description: 'Fill and compaction the Shell zone with selected material, max hauling distance of 5 Km',
+                            quantity: 13282.900000000001,
+                            rate: 260.94,
+                            amount: 3466039.9260000004,
+                            subRows: [
+                                { type: 'Production', quantity: null, rate: null, amount: null },
+                                { type: 'Hauling', quantity: null, rate: null, amount: null }
+                            ]
+                        },
+                        {
+                            itemNo: '2.5.1',
+                            description: 'Filter material (Finer) supply and fill(zone 2A)',
+                            quantity: 2466.0899999999997,
+                            rate: 1232.8,
+                            amount: 3040195.7519999994,
+                            subRows: [
+                                { type: 'Production', quantity: null, rate: null, amount: null },
+                                { type: 'Hauling', quantity: null, rate: null, amount: null }
+                            ]
+                        },
+                        {
+                            itemNo: '2.5.2',
+                            description: 'Filter material (coarser) supply and fill(zone 2B)',
+                            quantity: 680.9,
+                            rate: 1235.05,
+                            amount: 840945.5449999999,
+                            subRows: [
+                                { type: 'Production', quantity: null, rate: null, amount: 0 },
+                                { type: 'Hauling', quantity: null, rate: null, amount: 0 }
+                            ]
+                        },
+                        {
+                            itemNo: '2.5.4',
+                            description: 'Riprap(zone 5)',
+                            quantity: 1194.04,
+                            rate: 811.59,
+                            amount: 969070.9236,
+                            subRows: [
+                                { type: 'Production', quantity: null, rate: null, amount: null },
+                                { type: 'Hauling', quantity: null, rate: null, amount: null }
+                            ]
+                        },
+                        {
+                            itemNo: '2.6.1',
+                            description: 'Fill and compaction zone 4 with Rock material',
+                            quantity: 8780.4,
+                            rate: 849.82,
+                            amount: 7461759.528,
+                            subRows: [
+                                { type: 'Production', quantity: null, rate: null, amount: 0 },
+                                { type: 'Hauling', quantity: null, rate: null, amount: 0 }
+                            ]
+                        },
+                        {
+                            itemNo: '4.2.4',
+                            description: 'Base slab',
+                            quantity: null,
+                            rate: 5152.98,
+                            amount: 0,
+                            subRows: []
+                        },
+                        {
+                            itemNo: '8.5.3',
+                            description: 'Reinforcement bars (bending, cutting& placing)',
+                            quantity: null,
+                            rate: 68.34,
+                            amount: 0,
+                            subRows: []
+                        },
+                        {
+                            itemNo: '2.9.4',
+                            description: 'Vibrating Wire Piezometer with its complete accessories in embankment',
+                            quantity: null,
+                            rate: 187200,
+                            amount: 0,
+                            subRows: []
+                        },
+                        {
+                            itemNo: '2.9.8',
+                            description: 'Vibrating wire cable.',
+                            quantity: 307.94,
+                            rate: 936,
+                            amount: 288231.84,
+                            subRows: []
+                        },
+                        {
+                            itemNo: '2.9.5',
+                            description: 'Vibrating Wire settlement sensor with complete accessories',
+                            quantity: 1,
+                            rate: 117000,
+                            amount: 117000,
+                            subRows: []
+                        }
+                    ],
+                    total: 18978732.4106
+                },
+                sos: {
+                    name: 'SOS',
+                    index: 2,
+                    metadata: {
+                        projectName: 'Ajima Chacha Earth Dam & Irrigation Mega Project',
+                        reportPeriod: '2018-12-01 00:00:00'
+                    },
+                    weeklyData: [
+                        {
+                            week: 'Week1',
+                            incomePlan: 35672832.22961345,
+                            incomeExecuted: 3482162.2935999995,
+                            expensePlan: 70188806.76936433,
+                            expenseExecuted: 10913793.90284867,
+                            expectedProfit: 522324.3440399999,
+                            profitPlan: -34515974.539750874,
+                            profitActual: -7431631.609248671,
+                            physicalPlan: 2.940590342249607,
+                            physicalActual: 0.18253232809910047
+                        },
+                        {
+                            week: 'Week2',
+                            incomePlan: 14214010.29519676,
+                            incomeExecuted: 4475245.861,
+                            expensePlan: 27967065.121314347,
+                            expenseExecuted: 9503250.22404385,
+                            expectedProfit: 671286.8791499999,
+                            profitPlan: -13753054.826117586,
+                            profitActual: -5028004.36304385,
+                            physicalPlan: 1.3337087803609273,
+                            physicalActual: 0.27029247633017467
+                        },
+                        {
+                            week: 'Week3',
+                            incomePlan: 16235358.100451013,
+                            incomeExecuted: 5566691.092,
+                            expensePlan: 31944209.117155876,
+                            expenseExecuted: 10426324.326199748,
+                            expectedProfit: 835003.6638,
+                            profitPlan: -15708851.016704863,
+                            profitActual: -4859633.234199747,
+                            physicalPlan: 1.4327994775059079,
+                            physicalActual: 0.23400293434764965
+                        },
+                        {
+                            week: 'Week4',
+                            incomePlan: 17584958.637600765,
+                            incomeExecuted: 5535471.744000001,
+                            expensePlan: 34599643.10984002,
+                            expenseExecuted: 9967653.400043486,
+                            expectedProfit: 830320.7616000001,
+                            profitPlan: -17014684.472239256,
+                            profitActual: -4432181.656043485,
+                            physicalPlan: 1.3901909595951027,
+                            physicalActual: 0.25703636644730493
+                        },
+                        {
+                            week: 'Week5',
+                            incomePlan: null,
+                            incomeExecuted: 0,
+                            expensePlan: null,
+                            expenseExecuted: 239543.42382228014,
+                            expectedProfit: 0,
+                            profitPlan: 0,
+                            profitActual: -239543.42382228014,
+                            physicalPlan: null,
+                            physicalActual: 0
+                        }
+                    ],
+                    monthlyTotals: {
+                        incomePlan: 83707159.262862,
+                        incomeExecuted: 19059570.990599997,
+                        expensePlan: 164699724.1176746,
+                        expenseExecuted: 41050565.27695804,
+                        expectedProfit: 2858935.64859,
+                        profitPlan: -80992564.85481259,
+                        profitActual: -21990994.286358032,
+                        physicalPlan: 7.097289559711545,
+                        physicalActual: 0.9438641052242298
+                    },
+                    previousMonthTotals: {
+                        incomePlan: 49144707.73368505,
+                        incomeExecuted: 53757779.74068999,
+                        expensePlan: 273813944.5346523,
+                        expenseExecuted: 117916329.74797164,
+                        expectedProfit: 8063666.961103499,
+                        profitPlan: -224669236.80096728,
+                        profitActual: -64158550.00728164,
+                        physicalPlan: 4.523298714862187,
+                        physicalActual: 3.779333741206181
+                    },
+                    cumulativeTotals: {
+                        incomePlan: 132851866.99654704,
+                        incomeExecuted: 72817350.73128998,
+                        expensePlan: 438513668.6523269,
+                        expenseExecuted: 158966895.02492967,
+                        expectedProfit: 10922602.6096935,
+                        profitPlan: -305661801.65577984,
+                        profitActual: -86149544.29363967,
+                        physicalPlan: 11.62058827457373,
+                        physicalActual: 4.723197846430411
+                    }
+                },
+                payroll: {
+                    name: 'payrol',
+                    index: 3,
+                    headers: ['Name', 'Date', 'Mason', 'Barbender', 'Carpenter', 'Store', 'Time Keeper', 'Surveyor', 'Guard', 'Dl', 'Curer', 'Guard @ shewarobit', 'Concrete labour'],
+                    workers: [
+                        {
+                            name: 'Tesfawu',
+                            entries: [
+                                { date: 26, timeKeeper: 1, guard: 3 },
+                                { date: 27, timeKeeper: 1, guard: 3 },
+                                { date: 28 },
+                                { date: 29, timeKeeper: 1, guard: 6 },
+                                { date: 30, timeKeeper: 1, guard: 3 },
+                                { date: 1, timeKeeper: 1, guard: 3 },
+                                { date: 2, timeKeeper: 1, guard: 3 },
+                                { date: 3, timeKeeper: 1, guard: 3 },
+                                { date: 4, timeKeeper: 1, guard: 3 },
+                                { date: 5 },
+                                { date: 6, guard: 6 },
+                                { date: 7, timeKeeper: 1, guard: 3 },
+                                { date: 8, timeKeeper: 1, guard: 3 },
+                                { date: 9, timeKeeper: 1, guard: 3 },
+                                { date: 10, timeKeeper: 1, guard: 3 },
+                                { date: 11, guard: 6 },
+                                { date: 12 },
+                                { date: 13, timeKeeper: 1, guard: 3 },
+                                { date: 14, timeKeeper: 1, guard: 3 },
+                                { date: 15, timeKeeper: 1, guard: 3 },
+                                { date: 16, timeKeeper: 1, guard: 3 },
+                                { date: 17, timeKeeper: 1, guard: 3 },
+                                { date: 18, timeKeeper: 1, guard: 6 },
+                                { date: 19 },
+                                { date: 20, timeKeeper: 1, guard: 3 },
+                                { date: 21, timeKeeper: 1, guard: 3 },
+                                { date: 22, timeKeeper: 1, guard: 3 },
+                                { date: 23, timeKeeper: 1, guard: 3 },
+                                { date: 24, timeKeeper: 1, guard: 3 },
+                                { date: 25, timeKeeper: 1, guard: 3 }
+                            ]
+                        },
+                        {
+                            name: 'Dabere',
+                            entries: [
+                                { date: 26, guard: 11, curer: 1 },
+                                { date: 27, guard: 11, curer: 1 },
+                                { date: 28, guard: 11 },
+                                { date: 29, guard: 11, curer: 1 },
+                                { date: 30, guard: 11, curer: 1 },
+                                { date: 1, guard: 11, curer: 1 },
+                                { date: 2, guard: 11, curer: 1 },
+                                { date: 3, guard: 11, curer: 1 },
+                                { date: 4, guard: 22, curer: 1 },
+                                { date: 5 },
+                                { date: 6, guard: 22 },
+                                { date: 7 },
+                                { date: 8, guard: 11, curer: 1 },
+                                { date: 9, guard: 11, curer: 1 },
+                                { date: 10, guard: 11, curer: 1 },
+                                { date: 11, guard: 22 },
+                                { date: 12 },
+                                { date: 13, guard: 11, curer: 1 },
+                                { date: 14, guard: 11, curer: 2 },
+                                { date: 15, guard: 11, curer: 1 },
+                                { date: 16, timeKeeper: 1, guard: 11, curer: 9 },
+                                { date: 17, guard: 11, curer: 2 },
+                                { date: 18, guard: 22, curer: 2 },
+                                { date: 19 },
+                                { date: 20, guard: 11, curer: 3 },
+                                { date: 21 },
+                                { date: 22, guard: 11 },
+                                { date: 23, guard: 11 },
+                                { date: 24, guard: 11 },
+                                { date: 25, guard: 11 }
+                            ]
+                        },
+                        {
+                            name: 'Wudneh',
+                            entries: [
+                                { date: 26, guardShewarobit: 4 },
+                                { date: 27, guardShewarobit: 8 },
+                                { date: 28 },
+                                { date: 29, guardShewarobit: 4 },
+                                { date: 30, guardShewarobit: 4 },
+                                { date: 1, guardShewarobit: 4 },
+                                { date: 2, guardShewarobit: 4 },
+                                { date: 3, guardShewarobit: 4 },
+                                { date: 4 },
+                                { date: 5, guardShewarobit: 8 },
+                                { date: 6 },
+                                { date: 7 },
+                                { date: 8, guardShewarobit: 12 },
+                                { date: 9, guardShewarobit: 4 },
+                                { date: 10, guardShewarobit: 4 },
+                                { date: 11 },
+                                { date: 12 },
+                                { date: 13, guardShewarobit: 12 },
+                                { date: 14, guardShewarobit: 4 },
+                                { date: 15, guardShewarobit: 4 },
+                                { date: 16, guardShewarobit: 4 },
+                                { date: 17, guardShewarobit: 4 },
+                                { date: 18 },
+                                { date: 19, guardShewarobit: 8 },
+                                { date: 20, dl: 4, guardShewarobit: 4 },
+                                { date: 21, dl: 4, guardShewarobit: 4 },
+                                { date: 22, dl: 4, guardShewarobit: 4 },
+                                { date: 23, guardShewarobit: 4 },
+                                { date: 24, guardShewarobit: 4 },
+                                { date: 25, dl: 4, guardShewarobit: 4 }
+                            ]
+                        },
+                        {
+                            name: 'Tibebe',
+                            entries: [
+                                { date: 26, dl: 9.5 },
+                                { date: 27, dl: 9 },
+                                { date: 28, dl: 4 },
+                                { date: 29, dl: 9 },
+                                { date: 30, dl: 8.5 },
+                                { date: 1, carpenter: 0.5, dl: 6.5 },
+                                { date: 2, dl: 4.5 },
+                                { date: 3, dl: 7 },
+                                { date: 4, carpenter: 0.5, dl: 8.5 },
+                                { date: 5, dl: 4.5 },
+                                { date: 6, dl: 8 },
+                                { date: 7, dl: 8 },
+                                { date: 8, dl: 6.5 },
+                                { date: 9, dl: 8 },
+                                { date: 10, dl: 6.5 },
+                                { date: 11, dl: 6.5 },
+                                { date: 12, dl: 4 },
+                                { date: 13, dl: 7 },
+                                { date: 14, dl: 4.5 },
+                                { date: 15, dl: 6.5 },
+                                { date: 16, dl: 8 },
+                                { date: 17, dl: 4.5 },
+                                { date: 18, dl: 5 },
+                                { date: 19 },
+                                { date: 20, carpenter: 0.5, dl: 7 },
+                                { date: 21, dl: 5 },
+                                { date: 22, dl: 6 },
+                                { date: 23, carpenter: 1, dl: 7 },
+                                { date: 24, dl: 5.5 },
+                                { date: 25, dl: 1 }
+                            ]
+                        }
+                    ]
+                }
+            }
+        };
+
+        // Utility Functions
+        function formatCurrency(amount) {
+            if (amount >= 1000000) {
+                return 'Birr ' + (amount / 1000000).toFixed(2) + 'M';
+            } else if (amount >= 1000) {
+                return 'Birr ' + (amount / 1000).toFixed(2) + 'K';
+            }
+            return 'Birr ' + amount.toFixed(2);
+        }
+
+        function formatNumber(num) {
+            return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Analysis Functions
+        function getWorkerHours(worker) {
+            let totalHours = 0;
+            worker.entries.forEach(entry => {
+                Object.entries(entry).forEach(([role, hours]) => {
+                    if (role !== 'date' && typeof hours === 'number') {
+                        totalHours += hours;
+                    }
+                });
+            });
+            return totalHours;
+        }
+
+        function getAllWorkersSummary() {
+            const workers = excelData.sheets.payroll.workers;
+            let totalHours = 0;
+            const workersData = workers.map(worker => {
+                const hours = getWorkerHours(worker);
+                totalHours += hours;
+                return {
+                    name: worker.name,
+                    hours: hours,
+                    avgDailyHours: (hours / worker.entries.length).toFixed(2)
+                };
+            });
+
+            return {
+                totalWorkers: workers.length,
+                totalHours: totalHours,
+                averageHours: (totalHours / workers.length).toFixed(2),
+                workers: workersData
+            };
+        }
+
+        // Tab Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+
+            // Update charts if needed
+            if (sectionId === 'charts') {
+                updateCharts();
+            }
+        }
+
+        // Search Functions
+        function searchIncomeTable() {
+            const input = document.querySelector('.search-box').value.toLowerCase();
+            const rows = document.querySelectorAll('#income-table-body tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(input) ? '' : 'none';
+            });
+        }
+
+        function searchWorkers() {
+            const input = document.querySelector('.search-box').value.toLowerCase();
+            const workers = document.querySelectorAll('.worker-card');
+            
+            workers.forEach(worker => {
+                const text = worker.textContent.toLowerCase();
+                worker.style.display = text.includes(input) ? '' : 'none';
+            });
+        }
+
+        // Initialize Dashboard
+        function initializeDashboard() {
+            // Update main dashboard cards
+            document.getElementById('total-income').textContent = formatCurrency(excelData.sheets.income.total);
+            document.getElementById('cumulative-profit').textContent = formatCurrency(excelData.sheets.sos.cumulativeTotals.profitActual);
+            document.getElementById('physical-progress').textContent = (excelData.sheets.sos.cumulativeTotals.physicalActual * 100).toFixed(1) + '%';
+            
+            const payrollSummary = getAllWorkersSummary();
+            document.getElementById('labor-hours').textContent = payrollSummary.totalHours + ' hrs';
+
+            // Update financial overview
+            document.getElementById('monthly-income').textContent = formatCurrency(excelData.sheets.sos.monthlyTotals.incomeExecuted);
+            document.getElementById('monthly-expense').textContent = formatCurrency(excelData.sheets.sos.monthlyTotals.expenseExecuted);
+            document.getElementById('monthly-profit').textContent = formatCurrency(excelData.sheets.sos.monthlyTotals.profitActual);
+            
+            const profitMargin = (excelData.sheets.sos.monthlyTotals.profitActual / excelData.sheets.sos.monthlyTotals.incomeExecuted * 100);
+            document.getElementById('profit-margin').textContent = profitMargin.toFixed(2) + '%';
+
+            // Update SOS section
+            document.getElementById('sos-cumulative-income').textContent = formatCurrency(excelData.sheets.sos.cumulativeTotals.incomeExecuted);
+            document.getElementById('sos-cumulative-expense').textContent = formatCurrency(excelData.sheets.sos.cumulativeTotals.expenseExecuted);
+            document.getElementById('sos-cumulative-profit').textContent = formatCurrency(excelData.sheets.sos.cumulativeTotals.profitActual);
+
+            // Populate income table
+            const incomeTableBody = document.getElementById('income-table-body');
+            excelData.sheets.income.data.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.itemNo}</td>
+                    <td>${item.description}</td>
+                    <td>${item.quantity ? formatNumber(item.quantity) : '-'}</td>
+                    <td>${formatNumber(item.rate)}</td>
+                    <td>${formatCurrency(item.amount)}</td>
+                `;
+                incomeTableBody.appendChild(row);
+            });
+
+            // Populate SOS table
+            const sosTableBody = document.getElementById('sos-table-body');
+            excelData.sheets.sos.weeklyData.forEach(week => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${week.week}</td>
+                    <td>${formatCurrency(week.incomeExecuted)}</td>
+                    <td>${formatCurrency(week.expenseExecuted)}</td>
+                    <td>${formatCurrency(week.expectedProfit)}</td>
+                    <td class="${week.profitActual < 0 ? 'negative' : 'positive'}">${formatCurrency(week.profitActual)}</td>
+                    <td>${(week.physicalActual * 100).toFixed(2)}%</td>
+                `;
+                sosTableBody.appendChild(row);
+            });
+
+            // Populate workers
+            const workersContainer = document.getElementById('workers-container');
+            payrollSummary.workers.forEach(worker => {
+                const workerCard = document.createElement('div');
+                workerCard.className = 'worker-card';
+                workerCard.innerHTML = `
+                    <div class="worker-name">${worker.name}</div>
+                    <div class="worker-details">
+                        <span>Total Hours: ${worker.hours}</span>
+                        <span>Average Daily: ${worker.avgDailyHours}</span>
+                    </div>
+                `;
+                workersContainer.appendChild(workerCard);
+            });
+
+            // Initialize charts
+            initializeCharts();
+        }
+
+        // Chart Functions
+        function initializeCharts() {
+            // Financial Chart
+            const financialCtx = document.getElementById('financialChart').getContext('2d');
+            new Chart(financialCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+                    datasets: [
+                        {
+                            label: 'Income (Birr)',
+                            data: excelData.sheets.sos.weeklyData.map(w => w.incomeExecuted),
+                            backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Expense (Birr)',
+                            data: excelData.sheets.sos.weeklyData.map(w => w.expenseExecuted),
+                            backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Weekly Income vs Expense'
+                        }
+                    }
+                }
+            });
+
+            // Payroll Chart
+            const payrollCtx = document.getElementById('payrollChart').getContext('2d');
+            const payrollData = getAllWorkersSummary().workers;
+            new Chart(payrollCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: payrollData.map(w => w.name),
+                    datasets: [{
+                        data: payrollData.map(w => w.hours),
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.5)',
+                            'rgba(54, 162, 235, 0.5)',
+                            'rgba(255, 206, 86, 0.5)',
+                            'rgba(75, 192, 192, 0.5)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Worker Hours Distribution'
+                        }
+                    }
+                }
+            });
+
+            updateCharts();
+        }
+
+        function updateCharts() {
+            // Income Distribution Chart
+            const incomeDistributionCtx = document.getElementById('incomeDistributionChart').getContext('2d');
+            const incomeData = excelData.sheets.income.data
+                .filter(item => item.amount > 0)
+                .slice(0, 5); // Top 5 income items
+                
+            new Chart(incomeDistributionCtx, {
+                type: 'pie',
+                data: {
+                    labels: incomeData.map(item => item.itemNo),
+                    datasets: [{
+                        data: incomeData.map(item => item.amount),
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.5)',
+                            'rgba(54, 162, 235, 0.5)',
+                            'rgba(255, 206, 86, 0.5)',
+                            'rgba(75, 192, 192, 0.5)',
+                            'rgba(153, 102, 255, 0.5)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Top 5 Income Sources'
+                        }
+                    }
+                }
+            });
+
+            // Weekly Chart
+            const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            new Chart(weeklyCtx, {
+                type: 'line',
+                data: {
+                    labels: excelData.sheets.sos.weeklyData.map(w => w.week),
+                    datasets: [
+                        {
+                            label: 'Physical Progress %',
+                            data: excelData.sheets.sos.weeklyData.map(w => w.physicalActual * 100),
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            borderWidth: 2,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Percentage %'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Weekly Physical Progress'
+                        }
+                    }
+                }
+            });
+
+            // Comparison Chart
+            const comparisonCtx = document.getElementById('comparisonChart').getContext('2d');
+            new Chart(comparisonCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Monthly', 'Cumulative'],
+                    datasets: [
+                        {
+                            label: 'Income',
+                            data: [
+                                excelData.sheets.sos.monthlyTotals.incomeExecuted / 1000000,
+                                excelData.sheets.sos.cumulativeTotals.incomeExecuted / 1000000
+                            ],
+                            backgroundColor: 'rgba(54, 162, 235, 0.5)'
+                        },
+                        {
+                            label: 'Expense',
+                            data: [
+                                excelData.sheets.sos.monthlyTotals.expenseExecuted / 1000000,
+                                excelData.sheets.sos.cumulativeTotals.expenseExecuted / 1000000
+                            ],
+                            backgroundColor: 'rgba(255, 99, 132, 0.5)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Amount (Million Birr)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Monthly vs Cumulative Comparison'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize the dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+    </script>
+</body>
+</html>
